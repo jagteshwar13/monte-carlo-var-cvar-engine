@@ -1,19 +1,6 @@
 # Monte Carlo & Parametric Tail-Risk Engine (VaR / Expected Shortfall)
 
-A modular Python quantitative risk framework benchmarking **Historical Simulation**, **Closed-Form Parametric (Gaussian & Student-t)**, and **Geometric Brownian Motion (GBM) Monte Carlo** estimators for Value-at-Risk (\(	ext{VaR}_lpha\)) and Expected Shortfall (\(	ext{CVaR}_lpha\)).
-
----
-
-## Empirical Results Summary (AAPL, 2018–2024)
-
-| Method                        |   1-Day 95% VaR (%) |   1-Day 95% CVaR (%) |
-|:------------------------------|--------------------:|---------------------:|
-| Historical Simulation         |              -2.954 |               -4.368 |
-| Parametric (Gaussian)         |              -3.043 |               -3.848 |
-| Parametric (Student-t)        |              -2.766 |               -4.382 |
-| GBM Monte Carlo (1,000 paths) |              -3.059 |               -3.828 |
-
-*Key takeaway: Gaussian parametric estimation understates empirical tail loss (\(	ext{CVaR}_{95\%}\)) due to negative skewness and excess kurtosis in equity returns, whereas MLE Student-t and historical order statistics capture fat-tail severity.*
+A modular Python quantitative risk framework benchmarking **Historical Simulation**, **Closed-Form Parametric (Gaussian & Student-t)**, and **Geometric Brownian Motion (GBM) Monte Carlo** estimators for Value-at-Risk (\(\text{VaR}_\alpha\)) and Expected Shortfall (\(\text{CVaR}_\alpha\)).
 
 ---
 
@@ -23,23 +10,18 @@ A modular Python quantitative risk framework benchmarking **Historical Simulatio
 2. **Tail Risk Estimators (95% Confidence):**
    - **Historical Simulation:** Non-parametric empirical order-statistic quantile and tail conditional expectation.
    - **Parametric Closed-Form:** Analytical Gaussian and maximum-likelihood Student-t VaR and CVaR accounting for excess kurtosis.
-   - **GBM Monte Carlo Engine:** Simulates multi-horizon price paths via:
-     \[S_t = S_{t-1}\exp\left(\left(\mu - 	frac{1}{2}\sigma^2ight)\Delta t + \sigma\sqrt{\Delta t}Z_tight)\]
-     evaluating both 1-day return risk and 100-day terminal loss distributions across 1,000 trajectories.
-3. **Multi-Horizon Scaling:** Models horizon risk expansion using \(	ext{VaR}_T = 	ext{VaR}_1\sqrt{T}\) alongside path-dependent simulated terminal drawdowns.
+   - **GBM Monte Carlo Engine:** Simulates multi-horizon price paths via \(S_t = S_{t-1}\exp\left((\mu - \tfrac{1}{2}\sigma^2)\Delta t + \sigma\sqrt{\Delta t}Z_t\right)\) to evaluate both 1-day return risk and T-day terminal loss distributions.
+3. **Multi-Horizon Scaling:** Models horizon risk expansion using \(\text{VaR}_T = \text{VaR}_1\sqrt{T}\) alongside path-dependent simulated terminal drawdowns.
 
 ---
 
-## Visual Diagnostics
+## Key Outputs & Visual Diagnostics
 
-### 1. Empirical Return Distribution & Tail Risk Thresholds
-![Return Distribution](results/return_distribution_tail_risk.png)
-
-### 2. Geometric Brownian Motion Price Fan Chart (1,000 Paths, 100 Days)
-![Monte Carlo Paths](results/gbm_monte_carlo_paths.png)
-
-### 3. Horizon-Scaled 95% VaR (1–252 Trading Days)
-![Horizon VaR](results/horizon_scaled_var.png)
+| Methodology | Output Diagnostic |
+| :--- | :--- |
+| **Empirical Tail Analysis** | ![Return Distribution](results/return_distribution_tail_risk.png) |
+| **GBM Path Simulation (1,000 Runs)** | ![Monte Carlo Paths](results/gbm_monte_carlo_paths.png) |
+| **Horizon Scaling (1–252 Days)** | ![Horizon VaR](results/horizon_scaled_var.png) |
 
 ---
 
