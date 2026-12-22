@@ -1,44 +1,35 @@
-# Monte Carlo & Parametric Tail-Risk Engine (VaR / Expected Shortfall)
+# Tail-Risk Engine: Monte Carlo & Parametric VaR / CVaR
 
-A modular Python quantitative risk framework benchmarking **Historical Simulation**, **Closed-Form Parametric (Gaussian & Student-t)**, and **Geometric Brownian Motion (GBM) Monte Carlo** estimators for Value-at-Risk (\(\text{VaR}_\alpha\)) and Expected Shortfall (\(\text{CVaR}_\alpha\)).
+Modular Python framework comparing Historical, Gaussian, Student-t, and GBM Monte Carlo estimators for $\text{VaR}_\alpha$ and $\text{CVaR}_\alpha$.
 
----
+## AAPL Tail-Risk Benchmark (2018–2024)
 
-## Quantitative Methodology
+| Method                        |   1D_VaR_95_% |   1D_CVaR_95_% |
+|:------------------------------|--------------:|---------------:|
+| Historical Simulation         |        -2.954 |         -4.368 |
+| Parametric (Gaussian)         |        -3.043 |         -3.848 |
+| Parametric (Student-t)        |        -2.766 |         -4.382 |
+| GBM Monte Carlo (1,000 paths) |        -3.059 |         -3.828 |
 
-1. **Distribution Diagnostics:** Evaluates empirical daily return moments (annualized drift, volatility, skewness, excess kurtosis) and conducts Shapiro–Wilk normality testing to quantify fat-tail departure from Gaussian assumptions.
-2. **Tail Risk Estimators (95% Confidence):**
-   - **Historical Simulation:** Non-parametric empirical order-statistic quantile and tail conditional expectation.
-   - **Parametric Closed-Form:** Analytical Gaussian and maximum-likelihood Student-t VaR and CVaR accounting for excess kurtosis.
-   - **GBM Monte Carlo Engine:** Simulates multi-horizon price paths via \(S_t = S_{t-1}\exp\left((\mu - \tfrac{1}{2}\sigma^2)\Delta t + \sigma\sqrt{\Delta t}Z_t\right)\) to evaluate both 1-day return risk and T-day terminal loss distributions.
-3. **Multi-Horizon Scaling:** Models horizon risk expansion using \(\text{VaR}_T = \text{VaR}_1\sqrt{T}\) alongside path-dependent simulated terminal drawdowns.
+*Gaussian assumptions understate $\text{CVaR}_{95\%}$ due to equity return skewness and excess kurtosis, whereas Student-t and empirical quantiles capture fat-tail losses.*
 
----
+## Core Equations
 
-## Key Outputs & Visual Diagnostics
+- **GBM Price Dynamics:** $$S_t = S_{t-1}\exp\left(\left(\mu - \tfrac{1}{2}\sigma^2\right)\Delta t + \sigma\sqrt{\Delta t}Z_t\right)$$
+- **Horizon Scaling:** $$\text{VaR}_T = \text{VaR}_1\sqrt{T}$$
 
-| Methodology | Output Diagnostic |
-| :--- | :--- |
-| **Empirical Tail Analysis** | ![Return Distribution](results/return_distribution_tail_risk.png) |
-| **GBM Path Simulation (1,000 Runs)** | ![Monte Carlo Paths](results/gbm_monte_carlo_paths.png) |
-| **Horizon Scaling (1–252 Days)** | ![Horizon VaR](results/horizon_scaled_var.png) |
+## Visual Diagnostics
 
----
+### Empirical Distribution & Tail Thresholds
+![Distribution](results/return_distribution_tail_risk.png)
 
-## Repository Structure
+### GBM Price Trajectories (1,000 Paths)
+![GBM Paths](results/gbm_monte_carlo_paths.png)
 
-```text
-monte-carlo-var-cvar-engine/
-├── src/
-│   ├── risk_engine.py      # Core VaR, CVaR, distribution diagnostics, and GBM simulator
-│   └── run_analysis.py     # Reproducible experiment runner & figure generator
-├── tests/
-│   └── test_risk_engine.py # Automated unit tests for tail monotonicity & scaling invariants
-├── results/                # Exported high-DPI figures & CSV comparison tables
-└── requirements.txt
-```
+### Horizon-Scaled 95% VaR (1–252 Days)
+![Scaled VaR](results/horizon_scaled_var.png)
 
-## Quickstart
+## Usage
 
 ```bash
 pip install -r requirements.txt
